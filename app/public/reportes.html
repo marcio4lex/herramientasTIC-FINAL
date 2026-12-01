@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reportes automáticos · Planta de Reciclaje VR</title>
+<link rel="stylesheet" href="/estilos.css">
+<style>.dos{display:grid;grid-template-columns:330px 1fr;gap:18px}.item{padding:10px;border-bottom:1px solid #e3e7e5;cursor:pointer;border-radius:6px}.item:hover,.item.sel{background:#e8f5e9}
+iframe{width:100%;height:78vh;border:1px solid #e3e7e5;border-radius:8px;background:#fff}@media(max-width:900px){.dos{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="envoltura">
+  <h1 style="color:#1b5e20;margin:6px 0 4px">Reportes automáticos</h1>
+  <p class="sub">Un bot (Cloud Run Job) se ejecuta todos los días a las 07:00 por Cloud Scheduler: reúne los indicadores, pide a la IA el resumen y deja aquí el reporte, con una copia HTML y CSV en Cloud Storage.</p>
+  <div class="dos"><section><h2>Historial</h2><div id="lista" class="nota">Cargando…</div></section><section><iframe id="vista" title="Reporte"></iframe></section></div>
+</div>
+<script src="/nav.js"></script>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+(async () => {
+  const l = await (await fetch('/api/reportes')).json();
+  const div = document.getElementById('lista');
+  if (!l.length) { div.textContent = 'Todavía no hay reportes.'; return; }
+  div.innerHTML = l.map((r, i) => `<div class="item${i ? '' : ' sel'}" data-u="${r.url}"><b>${new Date(r.creado).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</b><br><span class="chip${String(r.fuente).startsWith('ia') ? '' : ' gris'}">${String(r.fuente).startsWith('ia') ? 'resumen con IA' : 'modo básico'}</span> <span class="nota">${esc(r.origen)}</span><br><span class="nota">${esc((r.resumen || '').slice(0, 110))}…</span></div>`).join('');
+  const ver = (el) => { document.querySelectorAll('.item').forEach((x) => x.classList.remove('sel')); el.classList.add('sel'); document.getElementById('vista').src = el.dataset.u; };
+  div.querySelectorAll('.item').forEach((el) => el.addEventListener('click', () => ver(el)));
+  ver(div.querySelector('.item'));
+})();
+</script>
+</body>
+</html>

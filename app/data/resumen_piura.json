@@ -1,0 +1,229 @@
+{
+  "fuente": "MINAM - SIGERSOL, Composición de residuos sólidos domiciliarios",
+  "url": "https://www.datosabiertos.gob.pe/dataset/composici%C3%B3n-de-residuos-s%C3%B3lidos-domiciliarios",
+  "url_csv": "https://www.datosabiertos.gob.pe/sites/default/files/1.%20DataSet%20Composici%C3%B3n%20Anual%20de%20residuos%20domiciliarios_Distrital_2019_2024.csv",
+  "licencia": "Open Data Commons Attribution License (ODC-BY 1.0)",
+  "fecha_consulta": "2026-11-23",
+  "ambito": "provincia de Piura",
+  "anio": 2024,
+  "distritos": 10,
+  "total_t": 184497.31,
+  "grupos": {
+    "aprovechable": {
+      "t": 71459.75,
+      "pct": 38.7
+    },
+    "organico": {
+      "t": 88609.38,
+      "pct": 48.0
+    },
+    "no_aprovechable": {
+      "t": 23734.8,
+      "pct": 12.9
+    },
+    "peligroso": {
+      "t": 693.38,
+      "pct": 0.4
+    }
+  },
+  "componentes": [
+    {
+      "nombre": "Alimentos",
+      "t": 81686.99,
+      "pct": 44.28,
+      "grupo": "organico"
+    },
+    {
+      "nombre": "Sanitarios",
+      "t": 15959.75,
+      "pct": 8.65,
+      "grupo": "no_aprovechable"
+    },
+    {
+      "nombre": "Tereflato polietileno",
+      "t": 8063.27,
+      "pct": 4.37,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Lata",
+      "t": 7802.4,
+      "pct": 4.23,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Carton marron",
+      "t": 5850.43,
+      "pct": 3.17,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Polietileno alta densidad",
+      "t": 5751.83,
+      "pct": 3.12,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Papel blanco",
+      "t": 5505.68,
+      "pct": 2.98,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Maleza",
+      "t": 4972.53,
+      "pct": 2.7,
+      "grupo": "organico"
+    },
+    {
+      "nombre": "Vidrio otros colores",
+      "t": 4930.26,
+      "pct": 2.67,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Inertes",
+      "t": 4724.58,
+      "pct": 2.56,
+      "grupo": "no_aprovechable"
+    },
+    {
+      "nombre": "Vidrio transparente",
+      "t": 4310.05,
+      "pct": 2.34,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Papel periodico",
+      "t": 4308.24,
+      "pct": 2.34,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Carton blanco",
+      "t": 4303.29,
+      "pct": 2.33,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Metales ferrosos",
+      "t": 3391.33,
+      "pct": 1.84,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Polipropileno",
+      "t": 2075.34,
+      "pct": 1.12,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Poliestireno",
+      "t": 2014.22,
+      "pct": 1.09,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Bolsas plasticas",
+      "t": 1982.57,
+      "pct": 1.07,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Otros organicos",
+      "t": 1949.87,
+      "pct": 1.06,
+      "grupo": "organico"
+    },
+    {
+      "nombre": "Papel mixto",
+      "t": 1701.33,
+      "pct": 0.92,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Caucho cuero",
+      "t": 1617.75,
+      "pct": 0.88,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Tecnopor",
+      "t": 1603.64,
+      "pct": 0.87,
+      "grupo": "no_aprovechable"
+    },
+    {
+      "nombre": "Polietileno baja densidad",
+      "t": 1601.07,
+      "pct": 0.87,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Textiles",
+      "t": 1514.88,
+      "pct": 0.82,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Carton mixto",
+      "t": 1458.35,
+      "pct": 0.79,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Policloruro vinilo",
+      "t": 1120.36,
+      "pct": 0.61,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Tetrabrick",
+      "t": 874.58,
+      "pct": 0.47,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Envolturas snakcs otros",
+      "t": 863.29,
+      "pct": 0.47,
+      "grupo": "no_aprovechable"
+    },
+    {
+      "nombre": "Aluminio",
+      "t": 653.3,
+      "pct": 0.35,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Otros no categorizados",
+      "t": 583.53,
+      "pct": 0.32,
+      "grupo": "no_aprovechable"
+    },
+    {
+      "nombre": "Vidrios otros",
+      "t": 495.41,
+      "pct": 0.27,
+      "grupo": "aprovechable"
+    },
+    {
+      "nombre": "Medicamentos",
+      "t": 389.77,
+      "pct": 0.21,
+      "grupo": "peligroso"
+    },
+    {
+      "nombre": "Pilas",
+      "t": 303.61,
+      "pct": 0.16,
+      "grupo": "peligroso"
+    },
+    {
+      "nombre": "Otros metales",
+      "t": 133.79,
+      "pct": 0.07,
+      "grupo": "aprovechable"
+    }
+  ]
+}

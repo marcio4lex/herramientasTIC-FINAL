@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Dónde lo boto? · Clasificador con IA</title>
+<link rel="stylesheet" href="/estilos.css">
+<style>
+.caja{max-width:820px;margin:0 auto}
+form{display:flex;gap:10px;margin:14px 0 8px}
+.ejemplos button{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:14px;padding:5px 11px;margin:3px;font-size:13px;cursor:pointer}
+.resultado{display:none;margin-top:18px;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px #0003;background:#fff}
+.cabeza{color:#fff;padding:18px 20px;display:flex;align-items:center;gap:16px}
+.tacho{width:58px;height:66px;border-radius:6px 6px 10px 10px;border:3px solid #ffffffaa;flex:none}
+.cabeza h2{margin:0;font-size:22px}.cabeza p{margin:4px 0 0;opacity:.9}
+.cuerpo{padding:16px 20px;font-size:15px;line-height:1.5}.cuerpo p{margin:6px 0}
+.conf{height:8px;background:#eceff1;border-radius:4px;overflow:hidden;margin-top:6px}.conf b{display:block;height:100%;background:#43a047}
+</style>
+</head>
+<body>
+<div class="envoltura caja">
+  <h1 style="color:#1b5e20;margin:6px 0 4px">¿Dónde lo boto?</h1>
+  <p class="sub">Describe el residuo con tus palabras. La IA (modelo openai/gpt-oss-20b) lo clasifica según la NTP 900.058:2019 y te dice cómo prepararlo.</p>
+  <form id="f"><input type="text" id="t" maxlength="200" placeholder="Ej.: vaso de tecnopor con restos de arroz" autocomplete="off"><button class="boton" id="b">Clasificar</button></form>
+  <div class="ejemplos">
+    <button type="button">botella de yogurt con un poco de yogurt</button><button type="button">foco ahorrador quemado</button>
+    <button type="button">bolsa de papas fritas</button><button type="button">cáscaras de huevo</button><button type="button">jarabe vencido</button>
+  </div>
+  <div class="resultado" id="res">
+    <div class="cabeza" id="cab"><div class="tacho" id="tacho"></div><div><h2 id="r-tit"></h2><p id="r-sub"></p></div></div>
+    <div class="cuerpo">
+      <p id="r-exp"></p><p id="r-prep"></p><p id="r-adv" style="color:#c62828"></p><p id="r-dato" class="nota"></p>
+      <div class="nota" id="r-conf"></div><div class="conf"><b id="r-bar"></b></div>
+      <p class="nota" id="r-meta"></p>
+    </div>
+  </div>
+</div>
+<script src="/nav.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+async function clasificar(texto) {
+  if (!texto.trim()) return;
+  $('b').disabled = true; $('b').textContent = 'Pensando…';
+  try {
+    const t0 = performance.now();
+    const r = await fetch('/api/ia/clasificar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ descripcion: texto }) });
+    const d = await r.json(); const ms = Math.round(performance.now() - t0);
+    $('res').style.display = 'block';
+    if (!d.ok) { $('cab').style.background = '#607d8b'; $('r-tit').textContent = d.mensaje; $('r-sub').textContent = ''; return; }
+    $('cab').style.background = d.color_hex; $('tacho').style.background = d.color_hex;
+    $('r-tit').textContent = d.es_residuo ? `Contenedor ${d.contenedor.toUpperCase()}` : 'No parece un residuo';
+    $('r-sub').textContent = d.es_residuo ? `${d.residuo} · ${d.contenedor_nombre}` : 'Prueba describiendo un objeto que quieras desechar.';
+    $('r-exp').textContent = d.explicacion;
+    $('r-prep').innerHTML = d.preparacion ? '<b>Antes de botarlo:</b> ' + d.preparacion.replace(/</g, '&lt;') : '';
+    $('r-adv').textContent = d.advertencia ? '⚠ ' + d.advertencia : '';
+    $('r-dato').textContent = d.dato_abierto || '';
+    $('r-conf').textContent = `Confianza: ${Math.round(d.confianza * 100)} %`; $('r-bar').style.width = (d.confianza * 100) + '%';
+    $('r-meta').textContent = `${d.modelo === 'reglas' ? 'Modo básico (sin IA)' : 'Modelo ' + d.modelo}${d.cache ? ' · respuesta en caché' : ''} · ${ms} ms${d.aviso ? ' · ' + d.aviso : ''}`;
+  } catch (e) { alert('No se pudo conectar: ' + e.message); }
+  finally { $('b').disabled = false; $('b').textContent = 'Clasificar'; }
+}
+$('f').addEventListener('submit', (e) => { e.preventDefault(); clasificar($('t').value); });
+document.querySelectorAll('.ejemplos button').forEach((b) => b.addEventListener('click', () => { $('t').value = b.textContent; clasificar(b.textContent); }));
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# CI en GitHub: en cada push o pull request ejecuta las pruebas de la API
+# y construye la imagen Docker. El despliegue a Cloud Run lo hace cloudbuild.yaml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  docker:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker build -t reciclaje-api:${{ github.sha }} app
+      - name: Prueba de humo del contenedor
+        run: |
+          docker run -d --name api -p 8080:8080 reciclaje-api:${{ github.sha }}
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8080/health/live && break; sleep 1; done
+          curl -sf -X POST http://127.0.0.1:8080/api/eventos \
+            -H 'Content-Type: application/json' \
+            -d '{"evento":"prueba","plataforma":"CI","sesion":"github-actions"}' | grep -q '"ok":true'
+          echo "Contenedor OK"
+      - if: always()
+        run: docker logs api || true

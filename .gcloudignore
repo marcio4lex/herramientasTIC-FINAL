@@ -1,0 +1,7 @@
+# Lo que no se sube a Cloud Build
+.git/
+app/node_modules/
+infra/.terraform/
+infra/terraform.tfstate*
+resultados/
+*.zip

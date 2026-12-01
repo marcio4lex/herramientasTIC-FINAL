@@ -1,0 +1,11 @@
+# El script desplegar.sh crea terraform.tfvars automáticamente. Este archivo es solo de referencia.
+proyecto_id        = "mi-proyecto-123456"
+correo_alertas     = "u00000000@utp.edu.pe"
+region             = "us-central1"
+cuenta_facturacion = "000000-000000-000000" # opcional: crea el presupuesto con alertas
+presupuesto_mensual = 25
+
+# instancias_min = 1
+# instancias_max = 6
+# concurrencia   = 40
+# usar_cloud_nat = false

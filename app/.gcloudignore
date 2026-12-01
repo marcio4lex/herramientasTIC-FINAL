@@ -1,0 +1,5 @@
+# Archivos que no se suben a Cloud Build
+node_modules/
+test/
+*.md
+.gcloudignore

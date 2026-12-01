@@ -1,0 +1,14 @@
+node_modules/
+npm-debug.log*
+.env
+.env.*
+infra/.terraform/
+infra/.terraform.lock.hcl
+infra/terraform.tfstate*
+infra/terraform.tfvars
+carga/resultados/*.csv
+carga/resultados/*.png
+*.zip
+~$*
+.DS_Store
+Thumbs.db

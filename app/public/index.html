@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planta de Reciclaje VR · Dashboard</title>
+<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+<div class="envoltura">
+  <p class="sub" id="sub">Unity (Meta XR Simulator / FPS) → API en Cloud Run → Cloud SQL · se actualiza cada 5 s</p>
+  <div class="kpis">
+    <div class="kpi"><span>Recogidos</span><b id="k-rec">–</b></div>
+    <div class="kpi"><span>Aciertos</span><b id="k-ok" style="color:#2e7d32">–</b></div>
+    <div class="kpi"><span>Errores</span><b id="k-err" style="color:#c62828">–</b></div>
+    <div class="kpi"><span>Precisión</span><b id="k-pre">–</b></div>
+    <div class="kpi"><span>Consultas</span><b id="k-con">–</b></div>
+    <div class="kpi ia"><span>Respuestas de IA</span><b id="k-ia">–</b></div>
+  </div>
+  <div class="grid">
+    <section><h2>Clasificaciones por contenedor (NTP 900.058:2019)</h2><div id="barras"></div></section>
+    <section><h2>Composición real de residuos en Piura (datos abiertos MINAM)</h2><div id="abiertos"></div></section>
+    <section><h2>Últimos eventos desde VR</h2>
+      <table><thead><tr><th>Hora (Lima)</th><th>Cliente</th><th>Evento</th><th>Residuo</th><th>Contenedor</th><th>Resultado</th></tr></thead><tbody id="eventos"></tbody></table></section>
+    <section><h2>Confusiones más frecuentes</h2>
+      <table><thead><tr><th>Residuo</th><th>Lo dejaron en</th><th>Veces</th></tr></thead><tbody id="confusiones"></tbody></table>
+      <h2 style="margin-top:18px">Inteligencia artificial</h2><div id="iainfo" class="nota"></div></section>
+    <section><h2>Últimas consultas (ReciBot y clasificador)</h2>
+      <table><thead><tr><th>Hora (Lima)</th><th>Pregunta</th><th>Reconocido</th></tr></thead><tbody id="chat"></tbody></table></section>
+    <section><h2>Reporte automático más reciente</h2><div id="reporte" class="nota"></div></section>
+  </div>
+</div>
+<footer id="pie"></footer>
+<script src="/nav.js"></script>
+<script>
+const CAT = { aprovechable: ['Aprovechables', '#2E7D32', 'verde'], organico: ['Orgánicos', '#6D4C41', 'marrón'], no_aprovechable: ['No aprovechables', '#212121', 'negro'], peligroso: ['Peligrosos', '#C62828', 'rojo'] };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hora = (t) => new Date(t).toLocaleString('es-PE', { timeZone: 'America/Lima', hour12: false });
+const $ = (id) => document.getElementById(id);
+async function refrescar() {
+  try {
+    const d = await (await fetch('/api/dashboard', { cache: 'no-store' })).json();
+    const s = d.stats, ia = d.ia || {};
+    $('k-rec').textContent = s.recogidos; $('k-ok').textContent = s.aciertos; $('k-err').textContent = s.errores;
+    $('k-pre').textContent = s.tasa_acierto + '%'; $('k-con').textContent = s.consultas;
+    $('k-ia').textContent = (ia.clasificaciones || 0) + (ia.chat || 0) + (ia.retroalimentaciones || 0) + (ia.reportes || 0);
+    const max = Math.max(1, ...Object.values(d.por_contenedor).map((v) => v.ok + v.err));
+    $('barras').innerHTML = Object.entries(CAT).map(([k, [n, hex]]) => { const v = d.por_contenedor[k];
+      return `<div class="fila"><span class="lab"><i style="background:${hex}"></i>${n}</span><span class="barrita"><b class="ok" style="width:${v.ok / max * 100}%"></b><b class="err" style="width:${v.err / max * 100}%"></b></span><span class="num">${v.ok} ✓ / ${v.err} ✗</span></div>`; }).join('');
+    const p = d.datos_abiertos;
+    $('abiertos').innerHTML = p ? `<p class="nota">${esc(p.fuente)} · ${esc(p.ambito)} · ${esc(p.anio)} · ${esc(p.licencia)}</p>` +
+      Object.entries(CAT).map(([k, [n, hex]]) => `<div class="fila"><span class="lab"><i style="background:${hex}"></i>${n}</span><span class="barrita"><b style="width:${p.grupos[k].pct}%;background:${hex}"></b></span><span class="num">${p.grupos[k].pct}%</span></div>`).join('') : '<p class="nota">Sin datos abiertos.</p>';
+    $('eventos').innerHTML = d.ultimos_eventos.map((x) => `<tr class="${esc(x.resultado)}"><td>${hora(x.ts)}</td><td>${esc(x.plataforma)}</td><td>${esc(x.evento)}</td><td>${esc(x.residuo)}</td><td>${esc(x.contenedor)}</td><td class="res">${esc(x.resultado)}</td></tr>`).join('') || '<tr><td colspan="6">Sin eventos todavía</td></tr>';
+    $('confusiones').innerHTML = (d.confusiones || []).map((x) => `<tr><td>${esc(x.residuo)}</td><td>${esc((CAT[x.contenedor] || [x.contenedor, '', ''])[2] || x.contenedor)}</td><td>${x.veces}</td></tr>`).join('') || '<tr><td colspan="3">Sin errores todavía</td></tr>';
+    $('iainfo').innerHTML = ia.habilitada
+      ? `<span class="chip">IA activa</span> Modelo <b>${esc(ia.modelo)}</b> vía API compatible con OpenAI · ${ia.clasificaciones} clasificaciones · ${ia.chat} respuestas de ReciBot · ${ia.retroalimentaciones} retroalimentaciones en VR · ${ia.reportes} reportes · ${ia.respaldo_reglas} respuestas en modo básico`
+      : '<span class="chip gris">IA no configurada</span> ReciBot y el clasificador responden con reglas.';
+    $('chat').innerHTML = d.ultimas_consultas_chat.map((x) => `<tr><td>${hora(x.ts)}</td><td>${esc(x.pregunta)}</td><td>${esc(x.reconocido)}</td></tr>`).join('') || '<tr><td colspan="3">Sin consultas todavía</td></tr>';
+    $('reporte').innerHTML = d.ultimo_reporte ? `Generado el ${hora(d.ultimo_reporte.creado)} · <a href="${d.ultimo_reporte.url}" target="_blank">abrir reporte</a> · <a href="/reportes">ver todos</a>` : 'El bot todavía no generó reportes (corre todos los días a las 07:00).';
+    $('pie').textContent = `Atendido por la instancia ${d.atendido_por} · revisión ${d.revision} · actualizado ${hora(d.generado)}`;
+  } catch (e) { $('pie').textContent = 'No se pudo actualizar: ' + e.message; }
+}
+refrescar(); setInterval(refrescar, 5000);
+</script>
+</body>
+</html>

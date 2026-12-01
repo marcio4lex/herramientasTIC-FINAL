@@ -1,0 +1,62 @@
+# Pipeline CI/CD de la planta de reciclaje (Cloud Build).
+# Etapas: 1) pruebas automáticas  2) construir la imagen  3) publicarla en Artifact Registry
+#         4) desplegar la API en Cloud Run  5) actualizar el bot de reportes  6) prueba de humo en producción
+# Se ejecuta con: bash ci/pipeline.sh   (o automáticamente con un disparador de Cloud Build conectado a GitHub)
+substitutions:
+  _REGION: us-central1
+  _REPO: reciclaje
+  _SERVICIO: reciclaje-api
+  _JOB: bot-reportes
+  _TAG: manual
+
+steps:
+  - id: pruebas
+    name: node:22
+    dir: app
+    entrypoint: bash
+    args: ["-c", "npm ci --no-audit --no-fund && npm test"]
+
+  - id: construir
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/reciclaje-api:${_TAG}-${BUILD_ID}", "app"]
+    waitFor: ["pruebas"]
+
+  - id: publicar
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/reciclaje-api:${_TAG}-${BUILD_ID}"]
+
+  - id: desplegar-api
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ["run", "deploy", "${_SERVICIO}", "--image", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/reciclaje-api:${_TAG}-${BUILD_ID}",
+           "--region", "${_REGION}", "--quiet"]
+
+  - id: actualizar-bot
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ["run", "jobs", "update", "${_JOB}", "--image", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/reciclaje-api:${_TAG}-${BUILD_ID}",
+           "--region", "${_REGION}", "--quiet"]
+    waitFor: ["publicar"]
+
+  - id: prueba-humo
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        URL=$(gcloud run services describe ${_SERVICIO} --region ${_REGION} --format='value(status.url)')
+        echo "Probando $$URL"
+        curl -sf "$$URL/health/ready"
+        curl -sf -X POST "$$URL/api/eventos" -H 'Content-Type: application/json' \
+          -d '{"evento":"prueba","plataforma":"CI","sesion":"pipeline-${BUILD_ID}"}' | grep -q '"ok":true'
+        echo "Prueba de humo OK: la nueva versión responde en producción"
+    waitFor: ["desplegar-api"]
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/reciclaje-api:${_TAG}-${BUILD_ID}"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1200s

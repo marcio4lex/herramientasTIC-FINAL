@@ -1,0 +1,21 @@
+{
+  "name": "reciclaje-api",
+  "version": "1.0.0",
+  "description": "API de la planta de reciclaje VR desplegada en Google Cloud Run",
+  "main": "src/server.js",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^7.22.0",
+    "express": "^4.22.3",
+    "openai": "^5.23.2",
+    "pg": "^8.23.1"
+  }
+}

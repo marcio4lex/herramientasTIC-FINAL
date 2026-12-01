@@ -1,0 +1,99 @@
+{
+  "url": "https://reciclaje-api-et33iwgowq-uc.a.run.app",
+  "fecha": "2026-12-01T04:33Z",
+  "aciertos": 10,
+  "total": 10,
+  "latencia_promedio_ms": 503,
+  "casos": [
+    {
+      "descripcion": "vaso de tecnopor con restos de arroz",
+      "esperado": "no_aprovechable",
+      "obtenido": "no_aprovechable",
+      "confianza": 88,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 604,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "botella de gaseosa de plástico vacía",
+      "esperado": "aprovechable",
+      "obtenido": "aprovechable",
+      "confianza": 99,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 375,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "cáscaras de huevo y restos de verduras",
+      "esperado": "organico",
+      "obtenido": "organico",
+      "confianza": 96,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 487,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "foco ahorrador quemado",
+      "esperado": "peligroso",
+      "obtenido": "peligroso",
+      "confianza": 96,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 391,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "caja de pizza con mucha grasa",
+      "esperado": "no_aprovechable",
+      "obtenido": "no_aprovechable",
+      "confianza": 88,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 570,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "lata de atún enjuagada",
+      "esperado": "aprovechable",
+      "obtenido": "aprovechable",
+      "confianza": 96,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 891,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "jarabe para la tos vencido",
+      "esperado": "peligroso",
+      "obtenido": "peligroso",
+      "confianza": 99,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 445,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "pañal usado",
+      "esperado": "no_aprovechable",
+      "obtenido": "no_aprovechable",
+      "confianza": 99,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 571,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "periódico seco de ayer",
+      "esperado": "aprovechable",
+      "obtenido": "aprovechable",
+      "confianza": 99,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 329,
+      "resultado": "OK"
+    },
+    {
+      "descripcion": "hojas secas del jardín",
+      "esperado": "organico",
+      "obtenido": "organico",
+      "confianza": 96,
+      "modelo": "openai/gpt-oss-20b",
+      "ms": 365,
+      "resultado": "OK"
+    }
+  ]
+}
