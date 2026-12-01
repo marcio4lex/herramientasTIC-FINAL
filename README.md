@@ -94,3 +94,7 @@ Variables de entorno: `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`, `DATABASE_URL`
 | Evidencias | `docs/capturas/` |
 
 Datos abiertos: MINAM-SIGERSOL, *Composición de residuos sólidos domiciliarios*, licencia ODC-BY 1.0.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
